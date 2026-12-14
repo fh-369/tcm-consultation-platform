@@ -1,88 +1,71 @@
-# 知身问养
+# Zhi Shen Wen Yang — TCM Consultation Platform
 
-[English](README.en.md) | 中文
+English | [中文](README.zh-CN.md)
 
-知身问养是一个面向中医问诊与日常养护场景的全栈 Web 项目。平台支持普通用户提交在线问诊，医生按科室接诊与回复，管理员进行人员、问诊、内容和数据管理，同时提供养生知识、药膳推荐和 AI 养护问答能力。
+Zhi Shen Wen Yang is a full-stack web application for traditional Chinese medicine (TCM) consultations and everyday wellness. Patients can submit consultations, doctors can claim and respond to cases by department, and administrators can manage accounts, consultations, content, and data. The platform also offers wellness articles, therapeutic food recommendations, and AI-assisted wellness Q&A.
 
-本项目采用前后端分离结构，适合作为 Java 后端、Vue 前端、权限系统、业务流程建模和 Git/GitHub 协作实践项目。
+The project separates its frontend and backend and can be used to practice Java backend development, Vue frontend development, access control, business workflow modeling, and Git/GitHub collaboration. The application interface and the additional documentation are currently in Chinese.
 
-## 核心功能
+## Features
 
-- 用户端
-  - 用户注册与登录
-  - 在线创建问诊单
-  - 查看我的问诊、处理进度和医生回复
-  - 浏览养生知识与药膳推荐
-  - 使用 AI 养护问答，并可选择问诊单作为上下文
+- **Patients:** register and sign in, submit consultations, follow progress and doctor replies, browse articles and food recommendations, and ask wellness questions with an optional consultation as context.
+- **Doctors:** apply to join, claim consultations from a department pool, reply and update case status, and filter cases by department, status, or urgency.
+- **Administrators:** review doctor applications, manage users and doctors, schedule and assign consultations, manage articles and recipes, view platform statistics, and filter and export consultation data to CSV.
+- **AI Q&A:** connect to the DashScope OpenAI-compatible API, stream responses, persist conversations and messages, and store recommendations for further reading within the site.
 
-- 医生端
-  - 医生入驻申请
-  - 科室问诊池认领问诊
-  - 我的问诊处理、回复和状态更新
-  - 按科室、状态、紧急程度筛选问诊
+## Technology stack
 
-- 管理员端
-  - 平台数据概览
-  - 用户管理与医生管理
-  - 医生入驻审核
-  - 问诊调度、科室调整和医生分配
-  - 养生文章与药膳内容管理
-  - 问诊数据筛选与 CSV 导出
-
-- AI 问答
-  - DashScope OpenAI 兼容接口接入
-  - 流式回答体验
-  - 对话与消息数据库持久化
-  - 站内延伸阅读智能推荐快照
-
-## 技术栈
-
-| 层 | 技术 |
+| Layer | Technology |
 | --- | --- |
-| 后端 | Java 17, Spring Boot 3.2, Spring Security, MyBatis-Plus |
-| 数据库 | MySQL |
-| 认证 | JWT, BCrypt |
-| 前端 | Vue 3, Vite, Pinia, Vue Router, Element Plus, Axios |
-| AI | 阿里云 DashScope OpenAI 兼容接口 |
-| 测试 | JUnit 5, Spring Boot Test, Vitest |
-| 构建 | Maven, npm |
+| Backend | Java 17, Spring Boot 3.2, Spring Security, MyBatis-Plus |
+| Database | MySQL |
+| Authentication | JWT, BCrypt |
+| Frontend | Vue 3, Vite, Pinia, Vue Router, Element Plus, Axios |
+| AI | Alibaba Cloud DashScope OpenAI-compatible API |
+| Testing | JUnit 5, Spring Boot Test, Vitest |
+| Build tools | Maven, npm |
 
-## 项目结构
+## Repository layout
 
 ```text
-tcm-consultation-platform/
-├─ backend/   Spring Boot 后端服务
-├─ frontend/  Vue 3 前端应用
-├─ docs/      项目报告、开发记录和内容路线
-└─ README.md  GitHub 项目入口说明
+backend/    Spring Boot backend
+frontend/   Vue 3 frontend
+docs/       Project reports, development notes, and content roadmap
+README.md       English project overview
+README.zh-CN.md Chinese project overview
 ```
 
-## 环境要求
+## Requirements
 
-- JDK 17
-- Maven 3.8+
-- Node.js 18+
-- npm
-- MySQL 8.0+ 或兼容版本
+- JDK 17 and Maven 3.8+
+- Node.js 18+ and npm
+- MySQL 8.0+ or a compatible version
 
-## 快速启动
+## Getting started
 
-### 1. 初始化数据库
+Run the following commands from the repository root unless otherwise stated.
 
-先创建并初始化数据库：
+### 1. Initialize the database
 
-```powershell
+For Windows Command Prompt (CMD):
+
+```cmd
 cd backend
 mysql -u root -p < src/main/resources/schema.sql
 ```
 
-如果项目后续新增了 `backend/src/main/resources/migration/` 下的迁移 SQL，请按文件创建时间或功能阶段依次执行。
+For PowerShell, use the MySQL client's `source` command instead of input redirection:
 
-### 2. 配置后端环境变量
+```powershell
+cd backend
+mysql -u root -p -e "source src/main/resources/schema.sql"
+```
 
-不要把真实密码或 API Key 写入源码。建议在本机终端设置环境变量。
+Apply any subsequent SQL scripts in `backend/src/main/resources/migration/` in their functional or creation order as needed. See the [backend README](backend/README.md) for more information.
 
-PowerShell 示例：
+### 2. Configure the backend
+
+Set local environment variables; do not commit real credentials. For example, in PowerShell:
 
 ```powershell
 $env:DB_USERNAME="root"
@@ -92,38 +75,21 @@ $env:DASHSCOPE_API_KEY="your_dashscope_api_key"
 $env:DASHSCOPE_MODEL="qwen-plus"
 ```
 
-CMD 示例：
+The DashScope API key is optional for starting the application. Without it, AI Q&A uses fallback behavior or reports that the service is unavailable. See the [backend configuration](backend/src/main/resources/application.yml) and [backend README](backend/README.md) for details.
 
-```cmd
-set DB_USERNAME=root
-set DB_PASSWORD=your_mysql_password
-set JWT_SECRET=please_change_to_a_long_random_secret
-set DASHSCOPE_API_KEY=your_dashscope_api_key
-set DASHSCOPE_MODEL=qwen-plus
-```
+### 3. Start the backend
 
-`DASHSCOPE_API_KEY` 可以留空。留空时 AI 问答会走降级逻辑或返回不可用提示。
-
-### 3. 启动后端
+From the `backend` directory:
 
 ```powershell
-cd backend
 mvn spring-boot:run
 ```
 
-如果本机没有把 Maven 加入 `PATH`，可以使用 IDE 自带 Maven 的完整路径，例如：
+The default backend address is `http://localhost:8080`.
 
-```powershell
-& "D:\IntelliJ IDEA 2025.3.3\plugins\maven\lib\maven3\bin\mvn.cmd" spring-boot:run
-```
+### 4. Start the frontend
 
-后端默认地址：
-
-```text
-http://localhost:8080
-```
-
-### 4. 启动前端
+From the repository root, in a separate terminal:
 
 ```powershell
 cd frontend
@@ -131,15 +97,11 @@ npm install
 npm run dev
 ```
 
-前端默认地址：
+The default frontend address is `http://localhost:5173`.
 
-```text
-http://localhost:5173
-```
+## Local demo accounts
 
-## 本地演示账号
-
-本地演示数据中可以使用以下医生账号。初始密码仅用于本地演示，不要用于生产环境。
+The local demo data provides these doctor accounts:
 
 ```text
 doctor_general
@@ -149,80 +111,43 @@ doctor_pediatrics
 doctor_tuina
 ```
 
-本地演示医生初始密码：
+Their initial password is `doctor123456`, for local demonstration only. An administrator account is provided by the database initialization data. For a real deployment, change default account passwords and configure a new `JWT_SECRET` immediately.
 
-```text
-doctor123456
-```
+## Tests and builds
 
-管理员账号由数据库初始化数据提供。真实部署时应立即修改默认账号密码，并重新设置 `JWT_SECRET`。
-
-## 测试与构建
-
-后端测试：
+Run these commands in separate terminals or return to the repository root between sections.
 
 ```powershell
+# Backend tests and package
 cd backend
 mvn test
-```
-
-前端测试：
-
-```powershell
-cd frontend
-npm test
-```
-
-前端生产构建：
-
-```powershell
-cd frontend
-npm run build
-```
-
-后端打包：
-
-```powershell
-cd backend
 mvn clean package
 ```
 
-## 部署轻量化建议
-
-如果只需要部署运行，不需要携带完整开发历史和测试依赖，可以单独准备轻量部署目录，通常只保留：
-
-```text
-backend/target/*.jar
-frontend/dist/
-backend/src/main/resources/schema.sql
-backend/src/main/resources/migration/
-启动脚本和环境变量示例
+```powershell
+# Frontend tests and production build
+cd frontend
+npm test
+npm run build
 ```
 
-不要把以下内容放入部署包：
+## Deployment notes
 
-```text
-.git/
-node_modules/
-frontend/.vite/
-backend/target/中除 jar 外的临时构建文件
-.env
-真实上传文件
-数据库备份
-本地 IDE 配置
-```
+A minimal deployment package typically contains the backend JAR, `frontend/dist/`, the database schema and required migrations, startup scripts, and environment-variable examples. Do not include `.git/`, `node_modules/`, frontend build caches, temporary backend build files, `.env` files, real uploads, database backups, or local IDE settings.
 
-## 项目文档
+## Further documentation
 
-- [项目完整说明](docs/PROJECT_DESCRIPTION_REPORT.md)
-- [阶段开发报告](docs/PROJECT_DEVELOPMENT_REPORT.md)
-- [内容来源体系与产品路线](docs/CONTENT_SOURCE_AND_PRODUCT_ROADMAP.md)
-- [前端计划与设计记录](docs/FRONTEND_PLAN.md)
-- [Git 与 GitHub 实战指南](docs/中医问诊与养生平台_Git与GitHub双线实战指南.md)
+The following documents are in Chinese:
 
-## 安全说明
+- [Project description](docs/PROJECT_DESCRIPTION_REPORT.md)
+- [Development report](docs/PROJECT_DEVELOPMENT_REPORT.md)
+- [Content sources and product roadmap](docs/CONTENT_SOURCE_AND_PRODUCT_ROADMAP.md)
+- [Frontend plan and design notes](docs/FRONTEND_PLAN.md)
+- [Git and GitHub practice guide](docs/中医问诊与养生平台_Git与GitHub双线实战指南.md)
 
-- 不要提交 `.env`、数据库密码、JWT 密钥和 API Key。
-- 生产环境必须修改默认账号密码。
-- AI 回答只作为一般养护参考，不能替代医生诊断和治疗。
-- 导出数据可能包含个人信息，真实部署时应增加审计和权限控制。
+## Security and responsible use
+
+- Never commit `.env` files, database passwords, JWT secrets, or API keys.
+- Change default account passwords before deployment.
+- AI responses are for general wellness reference and do not replace medical diagnosis or treatment.
+- Exported data may contain personal information; add appropriate auditing and access controls for real deployments.
